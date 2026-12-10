@@ -30,7 +30,11 @@ export default function Dashboard() {
   const [method, setMethod] = useState<Exclude<Mode, 'demo'>>('hybrid');
   const [offlineReady, setOfflineReady] = useState(false);
   const [voiceError, setVoiceError] = useState('');
+  const topbarRef = useRef<HTMLElement>(null);
   const resultsRef = useRef<HTMLElement>(null);
+  const resultHeadingRef = useRef<HTMLHeadingElement>(null);
+  const scoreRef = useRef<HTMLDivElement>(null);
+  const announcedResult = useRef<Result | null>(null);
   const prepared = useMemo(() => redactScan({ text: input, lang, kind }).trim(), [input, lang, kind]);
   const t = (en: string, hi: string) => localize([en, hi], lang);
 
@@ -53,6 +57,28 @@ export default function Dashboard() {
     void navigator.serviceWorker.register('/sw.js').then(update).catch(() => undefined);
     return () => navigator.serviceWorker.removeEventListener('controllerchange', update);
   }, []);
+
+  useEffect(() => {
+    const panel = resultsRef.current;
+    const heading = resultHeadingRef.current;
+    const score = scoreRef.current;
+    if (!result || announcedResult.current !== result || !panel || !heading || !score) return;
+    announcedResult.current = null;
+    panel.focus({ preventScroll: true });
+
+    const topbar = topbarRef.current;
+    const style = topbar ? window.getComputedStyle(topbar) : null;
+    // Use the pinned height even if the header has yet to reach its sticky position.
+    const headerInset = topbar && (style?.position === 'sticky' || style?.position === 'fixed')
+      ? topbar.getBoundingClientRect().height + (Number.parseFloat(style.top) || 0)
+      : 0;
+    if (heading.getBoundingClientRect().top >= headerInset && score.getBoundingClientRect().bottom <= window.innerHeight) return;
+
+    window.scrollTo({
+      top: window.scrollY + panel.getBoundingClientRect().top - headerInset - 12,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  }, [result]);
 
   function preference(key: 'language' | 'theme', value: string) {
     try { localStorage.setItem('scamshield-' + key, value); } catch { /* Optional preference. */ }
@@ -85,8 +111,8 @@ export default function Dashboard() {
   }
 
   function announceResult(next: Result) {
+    announcedResult.current = next;
     setResult(next);
-    requestAnimationFrame(() => resultsRef.current?.focus());
   }
 
   function showSample(index: number) {
@@ -180,7 +206,7 @@ export default function Dashboard() {
   return (
     <div id="top" className="site" data-theme={theme} lang={lang}>
       <a className="skip-link" href="#scanner">{t('Skip to scanner', 'सीधे स्कैनर पर जाएँ')}</a>
-      <header className="topbar">
+      <header ref={topbarRef} className="topbar">
         <div className="shell top-inner">
           <a href="#top" className="brand"><span className="brand-icon"><ShieldCheck size={21} /></span>ScamShield <span>AI</span></a>
           <nav aria-label={t('Main navigation', 'मुख्य नेविगेशन')}>
@@ -276,9 +302,9 @@ export default function Dashboard() {
             </div>
 
             <section ref={resultsRef} tabIndex={-1} className="panel results" aria-label={t('Analysis results', 'जाँच का नतीजा')}>
-              <div className="result-header"><Activity size={18} /><h3>{t('Risk assessment', 'जोखिम आकलन')}</h3>{result && <span className="mode">{mode}</span>}</div>
+              <div className="result-header"><Activity size={18} /><h3 ref={resultHeadingRef}>{t('Risk assessment', 'जोखिम आकलन')}</h3>{result && <span className="mode">{mode}</span>}</div>
               {result ? <>
-                <div className="score-card" data-risk={result.level}>
+                <div ref={scoreRef} className="score-card" data-risk={result.level}>
                   <div className="score-summary">
                     <div className="risk-copy"><strong><span className="risk-dot" />{risk}</strong><p>{localize(categoryLabels[result.category], lang)}</p></div>
                     <div className="score-number" aria-hidden="true">{result.score}<small>/100</small></div>

@@ -194,15 +194,95 @@ async function run() {
     assert.equal(await page.getByRole('link', { name: 'Official reporting portal' }).getAttribute('href'), 'https://cybercrime.gov.in/');
     await page.setViewportSize({ width: 320, height: 700 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+    await verifyResultScrolling(page);
     assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).sort()), ['scamshield-language', 'scamshield-theme']);
     assert.deepEqual(outbound, []);
     assert.deepEqual(errors, []);
     assert.deepEqual(writes, []);
     if (!existing) await verifyOffline(browser);
-    console.log('Browser smoke passed: scanner modes, OCR, QR, reporting, responsive layout, accessibility and network privacy' + (existing ? '.' : ', plus cold-start offline scans.'));
+    console.log('Browser smoke passed: scanner modes, OCR, QR, reporting, responsive layout, result scrolling, accessibility and network privacy' + (existing ? '.' : ', plus cold-start offline scans.'));
   } finally {
     await browser.close();
   }
+}
+
+async function verifyResultScrolling(page) {
+  const results = page.getByRole('region', { name: 'Analysis results' });
+  const submit = page.getByRole('button', { name: 'Analyse for scams' });
+  const score = results.getByRole('img', { name: /Heuristic score/ });
+
+  async function observeScroll() {
+    await page.evaluate(() => {
+      const scrollTo = window.scrollTo.bind(window);
+      window.resultScrolls = [];
+      window.scrollTo = options => {
+        window.resultScrolls.push({ behavior: options.behavior, rendered: Boolean(document.querySelector('.score-card')) });
+        scrollTo(options);
+      };
+    });
+  }
+
+  async function submitOnMobile(behavior, pinnedHeader) {
+    // Put the submit button near the bottom as when a reader scrolls just far enough to tap it.
+    await submit.evaluate(button => {
+      window.scrollTo({ top: window.scrollY + button.getBoundingClientRect().bottom - window.innerHeight + 20, behavior: 'instant' });
+      window.resultScrolls.length = 0;
+    });
+    await submit.click();
+    await score.waitFor();
+    await page.waitForFunction(pinned => {
+      const panel = document.querySelector('.results');
+      const card = panel?.querySelector('.score-card');
+      const inset = pinned ? document.querySelector('.topbar').getBoundingClientRect().bottom : 0;
+      const gap = panel?.getBoundingClientRect().top - inset;
+      return document.activeElement === panel && card && Math.abs(gap - 12) <= 1
+        && card.getBoundingClientRect().bottom <= window.innerHeight;
+    }, pinnedHeader);
+    assert.deepEqual(await page.evaluate(() => window.resultScrolls), [{ behavior, rendered: true }]);
+  }
+
+  for (const { width, height, reducedMotion } of [
+    { width: 390, height: 844, reducedMotion: 'no-preference' },
+    { width: 320, height: 700, reducedMotion: 'reduce' },
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion });
+    await page.reload();
+    // The current topbar is in flow. Exercise the offset branch with a pinned header at 320px.
+    const pinnedHeader = width === 320;
+    if (pinnedHeader) await page.addStyleTag({ content: '.topbar { position: sticky; top: 0; z-index: 2; }' });
+    await observeScroll();
+    const behavior = reducedMotion === 'reduce' ? 'instant' : 'smooth';
+
+    await page.getByLabel('Suspicious message').fill('Please send your OTP immediately.');
+    await submitOnMobile(behavior, pinnedHeader);
+    await submitOnMobile(behavior, pinnedHeader);
+
+    await page.getByRole('button', { name: 'URL', exact: true }).click();
+    await page.getByLabel('Suspicious URL').fill('https://sbi.co.in.attacker.example/secure');
+    await submitOnMobile(behavior, pinnedHeader);
+
+    for (const name of ['QR code', 'Screenshot']) {
+      await page.getByRole('button', { name, exact: true }).click();
+      await page.getByRole('button', { name: 'Try a synthetic example' }).click();
+      await page.getByLabel('Review extracted content').waitFor({ timeout: 60_000 });
+      if (name === 'Screenshot') await page.getByRole('checkbox').check();
+      await submitOnMobile(behavior, pinnedHeader);
+    }
+  }
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(root);
+  await page.getByLabel('Suspicious message').fill('Please send your OTP immediately.');
+  await results.evaluate(panel => window.scrollTo({ top: window.scrollY + panel.getBoundingClientRect().top - 40, behavior: 'instant' }));
+  const before = await page.evaluate(() => window.scrollY);
+  await observeScroll();
+  await submit.click();
+  await score.waitFor();
+  await page.waitForFunction(() => document.activeElement === document.querySelector('.results'));
+  assert.deepEqual(await page.evaluate(() => window.resultScrolls), []);
+  assert.equal(await page.evaluate(() => window.scrollY), before);
 }
 
 async function verifyOffline(browser) {

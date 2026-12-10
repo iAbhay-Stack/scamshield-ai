@@ -85,6 +85,10 @@ The historical records show consistent settings. They do not establish who chose
 
 ## Engineering evidence
 
+### Post-release mobile usability fix
+
+The project owner reported that people had to scroll manually after selecting **Analyse for scams**. Codex traced the four scanners to their shared result path and moved focus and scrolling into a post-render effect. The risk heading and score now come into view when needed, with space for a pinned header and immediate scrolling when reduced motion is enabled. The desktop result stays in place when the summary is already visible. The change affects presentation only. [Dashboard](app/dashboard.tsx) · [Regression and release checks](evidence/verification.md#mobile-result-navigation)
+
 ```mermaid
 flowchart LR
     Host["Vercel serves app assets"] --> Cache["Browser service worker cache"]

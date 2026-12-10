@@ -36,3 +36,9 @@ A physical-device assistive-technology audit and real-world fraud validation wer
 ## Security scope
 
 The architecture has no scan endpoint or external AI inference. Decoded links stay inert. Local reporting guidance points to external official resources only when the user follows the reporting link. The public Git history and baseline archive were checked for obvious credentials, private scan data and unwanted tracked artifacts. A credential-shaped test string used a reserved `.example` domain and was synthetic. [Security design](../SECURITY.md) · [Repository guidance](../AGENTS.md)
+
+## Mobile result navigation
+
+The browser regression covers Message, Screenshot, URL and QR at 390 × 844 and 320 × 700. It checks that the score exists before scrolling, keyboard focus reaches the result, and the summary lands in view after a scan. It also submits the same message twice, checks smooth and reduced-motion behavior, exercises the pinned-header offset with a test-only sticky topbar, and asserts zero viewport movement at 1440 × 1000 when the desktop summary is already visible. [Browser test](../scripts/browser-smoke.mjs)
+
+The local production build passed lint, TypeScript, all 37 Vitest tests, and the complete Edge smoke suite, including the new regression, network privacy checks and offline scans.
