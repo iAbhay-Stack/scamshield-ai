@@ -1,0 +1,12 @@
+{
+  "documents": [
+    73,
+    55
+  ],
+  "publicDocuments": 17,
+  "syntheticDocuments": 111,
+  "vocabulary": 2274,
+  "blockedHoldout": 1,
+  "blockedTraining": 0,
+  "holdoutCasesChecked": 96
+}

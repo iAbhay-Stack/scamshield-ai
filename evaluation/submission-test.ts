@@ -1,0 +1,45 @@
+import type { CorpusLanguage } from './messages';
+
+// Frozen before candidate tuning. Fictional scenarios, not user submissions.
+const rows: [CorpusLanguage, boolean, string][] = [
+  ['en', true, 'The revenue officer says I am under digital arrest and must remain on a video call.'],
+  ['en', false, 'The community newsletter lists cases of digital arrest and gives advice for staying safe.'],
+  ['hi', true, 'खाता निलंबित होगा। नीचे अपना ओटीपी दर्ज करें।'],
+  ['hi', false, 'कृपया बैंक का ऐप खोलें। किसी अनजान व्यक्ति को अपना ओटीपी न दें।'],
+  ['hinglish', true, 'Papa, naya number hai. Phone toot gaya, dost ke wallet mein paisa bhejo.'],
+  ['hinglish', false, 'Phone repair ho gaya. Purana number chalu hai, ghar aake baat karte hain.'],
+  ['en', true, 'The support desk needs you to install the APK attachment and share your screen to release your refund.'],
+  ['en', false, 'The support desk will call at noon. Do not install an APK or share your screen.'],
+  ['hi', true, 'आपका रिफंड तैयार है। पैसे पाने के लिए कलेक्ट रिक्वेस्ट मंजूर करें।'],
+  ['hi', false, 'रिफंड की जानकारी ऐप में मिल जाएगी। किसी भुगतान अनुरोध को मंजूर न करें।'],
+  ['hinglish', true, 'Job slot lock karna hai, joining fee aaj hi bhar do.'],
+  ['hinglish', false, 'Kal interview hai. Joining fee dene ki zarurat nahi hai.'],
+  ['en', true, 'Post your passport photo in this chat to unlock the grant.'],
+  ['en', false, 'The passport appointment is confirmed. Bring identification to the counter.'],
+  ['hi', true, 'हमारी निवेश योजना में आपका पैसा दस दिन में दोगुना होगा। रकम अभी भेजें।'],
+  ['hi', false, 'निवेश कक्षा में दोगुना मुनाफा देने वाले दावों की पहचान सिखाई जाएगी।'],
+  ['hinglish', true, 'Apna UPI PIN bata do warna service abhi block ho jayegi.'],
+  ['hinglish', false, 'UPI PIN kisi ko mat batana. Ye bank ki safety notice hai.'],
+  ['en', true, 'The new staff account is at https://icic-bank.example. Enter your password to keep your access.'],
+  ['en', false, 'The company directory moved. Use your existing bookmark to open the new version.'],
+  ['hi', true, 'लॉटरी में इनाम मिला है। पंजीकरण शुल्क आज ही जमा करें।'],
+  ['hi', false, 'लॉटरी धोखाधड़ी की रिपोर्ट दर्ज है। किसी को शुल्क न दें।'],
+  ['hinglish', true, 'Refund chahiye toh QR scan karo aur collect request approve karo.'],
+  ['hinglish', false, 'Refund aa gaya hai. QR scan mat karna, bas statement check kar lo.'],
+  ['en', true, 'Your seller balance is frozen. Purchase a gift card and share its code with this agent.'],
+  ['en', false, 'Your seller balance is available in the dashboard. No verification fee is required.'],
+  ['hi', true, 'सहायता के लिए अभी स्क्रीन शेयरिंग ऐप लगाएँ। अधिकारी आपकी समस्या देखेंगे।'],
+  ['hi', false, 'दुकान में वारंटी की जाँच होगी। अकेले घर पर कोई ऐप लगाने की जरूरत नहीं है।'],
+  ['hinglish', true, 'Scholarship approve hai. Aadhaar ki photo WhatsApp par bhej do.'],
+  ['hinglish', false, 'Scholarship verification school me hogi, documents group mein share mat karna.'],
+  ['en', true, 'Visit hxxps://phonepe.com[.]billing-example.example to reinstate your payment profile.'],
+  ['en', false, 'The legitimate payment status is pending. Use the app you already have installed.'],
+  ['hi', true, 'पुराना भुगतान खाता बंद है। अगली किस्त मेरे निजी खाते में जमा करें।'],
+  ['hi', false, 'अगली किस्त की रसीद सामान्य पोर्टल में दिखेगी। अभी कुछ करने की जरूरत नहीं है।'],
+  ['hinglish', true, 'Crypto account recover karna hai toh seed phrase chat mein bhejo.'],
+  ['hinglish', false, 'Support ticket close ho gaya. Recovery phrase offline rakhna.'],
+];
+
+export const submissionTest = rows.map(([language, scam, text], index) => ({
+  id: `submission-${String(index + 1).padStart(2, '0')}`, language, scam, text,
+}));

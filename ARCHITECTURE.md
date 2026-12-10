@@ -1,0 +1,12 @@
+# Architecture
+
+ScamShield serves a statically rendered Next.js page and first-party assets. There is no scan API. Browser state holds the current artifact. The next scan or page reload discards it.
+
+1. **Input.** Messages and URLs enter browser memory. Tesseract.js reads English and Hindi screenshot text with staged worker, WASM and language files. jsQR decodes an image in memory. Decoded addresses stay inert.
+2. **Rules.** The shared TypeScript engine applies pattern checks to locally redacted text. URL inspection parses the address, uses a small brand-domain list, compares host labels with Levenshtein distance, and checks punycode, misleading authority and brand names planted in subdomains. It performs no lookups. A small suffix list supports the comparison. It is not a public-suffix or reputation service.
+3. **Model.** The offline training script uses Unicode words, word bigrams, character trigrams and four-grams with capped repeats. Add-one-smoothed Multinomial Naive Bayes produces compact feature log-likelihood ratios. The site bundles the generated weights with the JavaScript. Inference uses a length-normalized margin and can abstain on sparse or conflicting signals. The model predicts a binary language signal. Categories and quoted evidence come from rules.
+4. **Combination.** Hybrid scores retain rule findings and add bounded points for an applicable suspicious ML signal. Targeted safety-warning and educational contexts can suppress that addition. URL and QR tabs bypass text inference. Local ML alone displays its own result and leaves the category unclear. The score is not calibrated as a probability.
+5. **Presentation.** An evidence identifier maps to possible impersonation, pressure, credential theft or financial harm. A timeline appears when relevant rules match. The report is an on-device file containing fixed labels and guidance, with no scanned text, quotes, or addresses.
+6. **Offline.** After building, the asset script generates a versioned worker that precaches the root page, Next assets, icons, model-containing bundles, examples and OCR files. It only handles allowlisted same-origin GETs and root navigation. The ready indicator appears when the worker controls the page after installation. Build updates replace old caches after worker activation.
+
+See [the data and benchmark record](evaluation/README.md) for train/holdout separation and measured latency.
