@@ -1,18 +1,70 @@
 # ScamShield AI
 
-**On-device fraud detection for India.**
+**Stop scams before they become losses.**
 
-ScamShield inspects messages, links, screenshots and QR codes in the browser. Rules highlight suspicious passages and link structure. A small local classifier adds an optional language signal. The results include prevention guidance, a hypothetical timeline where supported, and a downloadable safety report. No account, API key, inference service, or subscription is required.
+ScamShield AI is a privacy-first fraud screening tool for India. It checks suspicious messages, links, screenshots and QR codes in the browser, highlights the evidence behind each warning, and suggests what to do next in English or Hindi.
 
-## Features and architecture
+**[Open the live app](https://scamshield-ai-beige.vercel.app)** · [Benchmarks](#benchmark) · [Technical docs](#technical-documentation) · [Demo video](#demo-video)
 
-- **Messages and screenshots** offer rules-only, local ML and hybrid modes. Screenshot OCR uses bundled English and Hindi language data. The interface supports both languages.
-- **URL and QR scans** check local structure and show evidence without opening the submitted destination. The app has no scan endpoint. Scan content stays in browser memory.
-- **Reports and offline use** work with assets cached by a versioned service worker. Reports use a fixed set of evidence labels and next actions and omit the original artifact.
+## Problem and solution
 
-The stack is Next.js App Router, React, TypeScript, Tailwind CSS, Tesseract.js, jsQR and a TypeScript Multinomial Naive Bayes classifier. Playwright, axe and Vitest cover browser flows, accessibility and the engine. [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md)
+Fake KYC alerts, UPI payment requests and job offers pressure people to act before they can verify the sender. ScamShield gives users a way to pause and inspect the request without opening the link or uploading the original message.
 
-## Run
+## Screenshots
+
+![Live ScamShield homepage with four scanner tabs and a synthetic KYC example](docs/screenshots/dashboard.png)
+
+![Live ScamShield job offer demo showing the heuristic score, evidence cards and a prevention step](docs/screenshots/synthetic-job-scan.png)
+
+*Captured from the deployed app. Both examples use synthetic content.*
+
+## What sets it apart
+
+- **Four on-device scanners.** Inspect messages, URL structure, screenshots with English and Hindi OCR, and QR contents. Submitted destinations are never opened or queried for reputation.
+- **Evidence you can act on.** See which parts of a message triggered warnings, how a suspected scam could progress, and where to intervene. Risk scores are heuristics, and the attack timeline describes hypothetical events.
+- **Transparent detection modes.** Compare deterministic rules, a lightweight local Multinomial Naive Bayes classifier, and hybrid analysis for messages and reviewed OCR text. Dedicated URL and QR modes use local rules.
+- **Offline and zero API dependency.** Scans need no account, API key or cloud inference. After the initial download, the PWA can scan offline. The safety report omits the original artifact.
+
+## System architecture
+
+```mermaid
+flowchart LR
+    Vercel["Vercel serves app assets"] --> PWA["Browser and offline asset cache"]
+    subgraph Device["On the user's device"]
+        PWA --> Scanner["Scanner UI"]
+        Scanner -->|Message| Text["Message text"]
+        Scanner -->|Screenshot| OCR["Tesseract.js OCR"]
+        OCR -->|Reviewed text| Text
+        Scanner -->|URL| Rules["Deterministic rules"]
+        Scanner -->|QR image| QR["jsQR decoder"]
+        QR --> Rules
+        Text --> Rules
+        Text --> ML["Bundled Naive Bayes model"]
+        Rules --> Result["Risk assessment and evidence"]
+        ML --> Result
+        Result --> Actions["Prevention guidance and hypothetical timeline"]
+        Result --> Report["Privacy-safe report download"]
+    end
+```
+
+The app uses Next.js App Router, React, TypeScript, Tailwind CSS, Tesseract.js and jsQR. Scan inputs stay in browser memory. The service worker caches app assets, the bundled model code and OCR resources.
+
+## Benchmark
+
+Measured on the frozen, held-out test of **36 synthetic messages**, with 18 scam and 18 legitimate examples across English, Hindi and Hinglish. The archived hybrid was rerun on the same test and host.
+
+| Mode | Accuracy | Precision | Recall | F1 | p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Archived hybrid | 80.6% | 76.2% | 88.9% | 82.1% | 0.159 ms |
+| Rules | 100% | 100% | 100% | 100% | 0.090 ms |
+| Local ML | 77.8% | 72.7% | 88.9% | 80.0% | 0.130 ms |
+| Hybrid | 97.2% | 94.7% | 100% | 97.3% | 0.157 ms |
+
+Rules led on this corpus. Hybrid added one false positive and recovered no additional scams over rules. The small, project-authored test shares categories and some phrasing with development examples. These results cannot establish real-world detection accuracy. Warm Node.js latency covers text preparation and inference and excludes OCR, QR decoding, startup and asset downloads. [Confusion matrices and methodology](evaluation/README.md) · [Measured results JSON](evaluation/submission-results.json)
+
+Training retained 111 synthetic messages and 17 ordinary-English SMS rows from Almeida and Hidalgo's UCI SMS Spam Collection, licensed CC BY 4.0. The validation and frozen test sets are separate from the training pool. [Dataset provenance and overlap checks](evaluation/README.md#sources-and-separation) · [UCI dataset and licence](https://archive.ics.uci.edu/dataset/228/sms%2Bspam%2Bcollection)
+
+## Run locally
 
 Use Node.js 22.12 or later.
 
@@ -21,68 +73,31 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Hybrid is the default for messages and reviewed screenshot text. You can select rules or ML alone for those inputs. Dedicated URL and QR scans use on-device rules because the model was trained on messages. Demo results are labelled synthetic. Scores are heuristic and low scores can miss scams.
+Open [localhost:3000](http://localhost:3000) while the server is running. For the production PWA, run `npm run build` followed by `npm start`. Open the app online once and wait for **Ready for offline scans** before disconnecting or installing it from the browser menu. Keep site data to retain the offline cache. External reporting resources still require connectivity.
 
-## Install and use offline
+For release checks, run `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` and `npm run test:browser`. The production browser suite also accepts an HTTPS origin through `SCAMSHIELD_TEST_URL`. For benchmark reproduction, use the [evaluation guide](evaluation/README.md#reproduce).
 
-```sh
-npm run build
-npm start
-```
+## Built with OpenAI Codex
 
-Open the production page on localhost or HTTPS while online. Wait for **Ready for offline scans**, then use the browser’s app installation menu if supported. The service worker caches the page, app code, model, demo images and both OCR packs. Retain site data to keep the offline cache. The development server does not install this cache. External reporting websites require connectivity. Read-aloud uses an installed local voice if one is available.
+Codex helped implement the four local scanners, English and Hindi interface, evidence engine, model training scripts, offline service worker and privacy-safe export. It added browser and accessibility checks, preserved the baseline, ran the paired benchmark, and prepared and verified the Vercel Hobby release. The deployed app uses on-device processing and makes no OpenAI API calls. [Detailed Codex contribution record](CODEX_USAGE.md)
 
-## Train and verify
+## Technical documentation
 
-```sh
-npm run train
-npm run tune
-npm run evaluate
-npm test
-npm run lint
-npm run typecheck
-npm run build
-npm run test:browser
-```
+| Document | Contents |
+| --- | --- |
+| [Architecture](ARCHITECTURE.md) | Browser data flow, components and offline behavior |
+| [Security](SECURITY.md) | Threat model and privacy controls |
+| [Evaluation](evaluation/README.md) | Corpus, training, validation, confusion matrices and reproducibility |
+| [Quality audit](QUALITY_AUDIT.md) | Test coverage and verification notes |
+| [Competition brief](COMPETITION.md) | Submission summary |
+| [Vercel configuration](vercel.json) | Repository deployment settings |
 
-The reproducible model is checked into the project. Retraining needs only the bundled, attributed corpus and runs without a network connection. The site’s benchmark section shows measured rules, ML and hybrid results from the frozen submission test. The previous implementation and its benchmark are preserved in the evaluation archive. [Dataset, metrics and limitations](evaluation/README.md)
+To deploy a separate instance, import the repository under a personal Hobby scope, keep Next.js and the repository root, and deploy without environment variables. The checked-in settings use `npm ci` and `npm run build`. [Import a project into Vercel](https://vercel.com/new) · [Vercel Hobby plan](https://vercel.com/docs/plans/hobby)
 
-| Mode | Accuracy | Precision | Recall | F1 | p95 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Rules | 100% | 100% | 100% | 100% | 0.090 ms |
-| Local ML | 77.8% | 72.7% | 88.9% | 80.0% | 0.130 ms |
-| Hybrid | 97.2% | 94.7% | 100% | 97.3% | 0.157 ms |
+## Demo video
 
-The frozen test has 36 authored synthetic English, Hindi and Hinglish messages. It does not estimate real-world detection accuracy. Rules led on this set, while hybrid produced one false positive. Latency is for warm local text analysis in Node.js on Windows and excludes OCR. Training retained 111 synthetic messages and 17 curated ordinary-English SMS rows from Almeida and Hidalgo’s UCI SMS Spam Collection (CC BY 4.0). [Confusion matrices, provenance and licences](evaluation/README.md)
+The recording link is pending. The [three-minute demo script](DEMO_SCRIPT.md) covers the synthetic job offer, evidence, privacy checks and benchmark.
 
-The production browser check starts an isolated localhost server, exercises all scanners and checks network requests, mobile layout and accessibility. It then opens a fresh browser context, waits for the initial cache download, disables networking and reloads before testing offline scans. Set `BROWSER_EXECUTABLE` to a Chromium browser executable if needed. To inspect a running development server on port 3000, use `npm run test:browser -- --development`.
+## Author
 
-Verified offline in Edge after a fresh cache installation: app reload, message and URL analysis, QR decoding, and English and Hindi screenshot OCR. Browser network inspection found no cross-origin requests, non-GET scan requests or transmitted test artifact during the checks.
-
-## Publish on GitHub
-
-Create an empty repository under your personal account. Choose **Public** if you intend to share the source for judging. Copy its HTTPS URL, then run the following from the project root after authenticating with GitHub.
-
-```sh
-git remote add origin <your-github-repository-https-url>
-git push -u origin main
-```
-
-[GitHub publishing guide](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github)
-
-## Deploy on Vercel Hobby
-
-1. Select your personal Hobby scope and [import the GitHub repository](https://vercel.com/new). Authorize access to the ScamShield repository when asked.
-2. Use Next.js and the repository root. Set Node.js to **22.x** in project settings. Keep the framework output defaults. The checked-in Vercel configuration uses `npm ci` and `npm run build`.
-3. Deploy with no environment variables. Use the included `.vercel.app` HTTPS address. Hobby is for personal, non-commercial use and has usage limits. [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [Supported Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
-4. Test the production URL after deployment. The build must generate `/sw.js`, `/manifest.webmanifest`, `/ocr/` and the PWA icons. In PowerShell, run the following with the actual deployment origin.
-
-```powershell
-$env:SCAMSHIELD_TEST_URL = 'https://your-project.vercel.app'
-npm run test:browser
-Remove-Item Env:SCAMSHIELD_TEST_URL
-```
-
-## Codex contributions
-
-Codex implemented the local scanners, multilingual UI, evidence engine, classifier training, service worker, privacy-safe export and browser tests. It archived the previous implementation, ran the paired benchmark, and prepared the release documentation. [Contribution record](CODEX_USAGE.md) · [Three-minute demo](DEMO_SCRIPT.md)
+**Abhay Singh Rajawat** · [GitHub](https://github.com/iAbhay-Stack)
