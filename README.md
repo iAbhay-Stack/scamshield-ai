@@ -6,6 +6,8 @@ ScamShield AI is a privacy-first fraud screening tool for India. It checks suspi
 
 **[Open the live app](https://scamshield-ai-beige.vercel.app)** · [Benchmarks](#benchmark) · [Technical docs](#technical-documentation) · [Demo video](#demo-video)
 
+**For judges · [Codex Evidence Pack](CODEX_EVIDENCE_PACK.md)** · [GitHub Actions CI](https://github.com/iAbhay-Stack/scamshield-ai/actions/workflows/ci.yml)
+
 ## Problem and solution
 
 Fake KYC alerts, UPI payment requests and job offers pressure people to act before they can verify the sender. ScamShield gives users a way to pause and inspect the request without opening the link or uploading the original message.
