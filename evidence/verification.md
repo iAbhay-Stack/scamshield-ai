@@ -8,9 +8,11 @@
 | Latest local run during pack preparation | 37 tests passed across four files |
 | Judging docs release | Lint, TypeScript checks and production build passed |
 | Public browser verification | Full Edge smoke passed on rerun and again during evidence-pack preparation |
-| GitHub Actions | [Live status, commit and individual checks](https://github.com/iAbhay-Stack/scamshield-ai/actions/workflows/ci.yml) |
+| GitHub Actions | [First hosted run for commit `c2408d1`](https://github.com/iAbhay-Stack/scamshield-ai/actions/runs/48601569265) · [Full workflow history](https://github.com/iAbhay-Stack/scamshield-ai/actions/workflows/ci.yml) |
 
 The earlier 35-test checkpoint reported in the project brief predates the 37-test release. The checks above exercise the frozen release code. The automation workflow uses a clean dependency install and runs the same lint, typecheck, test and build commands. A manual dispatch option can rerun the same checks on demand.
+
+GitHub initially showed Actions unavailable from the repository page, and neither initial push had an associated run. The authenticated API later reported Actions enabled and accepted the dispatch for `c2408d1407d90728ee98b4a68fdf85a39e5fa8f3`. The linked run is the authoritative source for its runner assignment and conclusion.
 
 ## Public production and browser evidence
 
