@@ -68,17 +68,20 @@ The lifecycle entries use [verbatim excerpts from the project chat](evidence/ses
 
 ## Model and reasoning-effort evidence
 
-Desktop metadata was inspected during this submission task. It reported the **current chat configuration**. It did not expose historical per-turn settings in the records inspected. The runtime classifier is distinct from the Codex development model.
+The original Codex Desktop rollout records **`gpt-6.2-sol` with `low` effort** for the primary turns mapped to all eight stages. This attribution comes from historical `turn_context` records matched to their prompts. [Redacted metadata excerpts and UTC timestamps](evidence/model-history.md)
 
-| Development task | Codex model | Reasoning effort | Selection rationale | Outcome and verification |
+| Development task | Historical Codex model | Historical reasoning effort | Recorded selection rationale | Outcome and verification |
 | --- | --- | --- | --- | --- |
-| Understand and plan | Unverified | Unverified | Unavailable | Prompts and plan retained |
-| Build and zero-API migration | Unverified | Unverified | Unavailable | Engine, OCR, QR, model and PWA in the source release |
-| Benchmark, test and review | Unverified | Unverified | Unavailable | Measured results, tests, browser harness and audit |
-| Document and ship original release | Unverified | Unverified | Unavailable | Public commits, screenshots and observed Vercel deployment |
-| Assemble this pack and add CI | `gpt-6.2-sol` (current chat configuration) | `low` (current chat configuration) | Prior setting shown by desktop metadata. No selection rationale recorded. | Pack, local test result and GitHub Actions workflow |
+| Understand | `gpt-6.2-sol` | `low` | None found | Initial India-focused brief and later zero-API requirements |
+| Plan | `gpt-6.2-sol` | `low` | None found | Original plan and later frozen-test protocol |
+| Build | `gpt-6.2-sol` | `low` | None found | Initial app, UI polishing, and on-device migration |
+| Test | `gpt-6.2-sol` | `low` | None found | Full audit, benchmark, and public browser verification |
+| Review | `gpt-6.2-sol` | `low` | None found | Code and product audits, including readiness and privacy checks |
+| Document | `gpt-6.2-sol` | `low` | None found | Judging README, production screenshots and evidence pack |
+| Ship | `gpt-6.2-sol` | `low` | None found | GitHub publication and Vercel production deployment |
+| Automate | `gpt-6.2-sol` | `low` | None found | Hosted CI workflow and verified dispatch |
 
-For stronger historical evidence, supply redacted captures or an export that shows the model and effort for specific original turns, plus any contemporaneous reason for changing them. A screenshot of today's selector establishes today's setting only.
+The historical records show consistent settings. They do not establish who chose them or why. Explanations elsewhere in this pack describe engineering decisions and outcomes. The current metadata-audit turn separately records the same pair. Automated approval-review sessions and the runtime fraud classifier are accounted for separately in the [model history](evidence/model-history.md).
 
 ## Engineering evidence
 
@@ -120,7 +123,7 @@ The hosted app has zero external AI inference dependency. OCR, QR and URL inspec
 | --- | ---: | --- |
 | Lifecycle Coverage and Depth | 30 | All eight stages are indexed. Earlier stages share a release commit because the public history begins with a single snapshot. |
 | Codex Capability Use and Fit | 25 | Repository reads, edits, terminal, debugging, tests, browser verification, local audit, documentation and deployment have concrete artifacts. A GitHub Codex PR review remains unverified. |
-| Model and Reasoning-Effort Discipline | 20 | The current chat configuration is verifiable. Per-stage historical settings and selection rationale are the largest evidence gap. |
+| Model and Reasoning-Effort Discipline | 20 | Original turn records verify one consistent model and effort across the eight mapped stages. Selection rationale and deliberate tuning remain unverified. |
 | Working Result and Engineering Craft | 15 | Working HTTPS deployment, 37 passing local tests, reproducible CI, browser privacy and offline checks, and a paired benchmark. Browser/device scope and dataset limitations are stated. |
 | Problem Worth Solving and Originality | 10 | Addresses India-specific fraud entry points with multilingual evidence, local processing and offline access. Originality is in the product combination and context. The underlying algorithms are established. |
 

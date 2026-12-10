@@ -44,4 +44,4 @@ Relevant fields from the Codex Desktop chat metadata inspected during evidence p
 }
 ```
 
-The fields above apply to the chat configuration observed during this task. They are not a history of the settings on individual turns.
+The fields above are from the chat configuration returned during initial pack preparation. The later [model history audit](model-history.md) verifies individual historical turns directly against their original local records.
