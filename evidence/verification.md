@@ -7,10 +7,10 @@
 | Final release baseline | 37 Vitest tests passed |
 | Latest local run during pack preparation | 37 tests passed across four files |
 | Judging docs release | Lint, TypeScript checks and production build passed |
-| Public browser verification | Full Edge smoke passed on rerun |
+| Public browser verification | Full Edge smoke passed on rerun and again during evidence-pack preparation |
 | GitHub Actions | [Live status, commit and individual checks](https://github.com/iAbhay-Stack/scamshield-ai/actions/workflows/ci.yml) |
 
-The earlier 35-test checkpoint reported in the project brief predates the 37-test release. The checks above exercise the frozen release code. The automation workflow uses a clean dependency install and runs the same lint, typecheck, test and build commands.
+The earlier 35-test checkpoint reported in the project brief predates the 37-test release. The checks above exercise the frozen release code. The automation workflow uses a clean dependency install and runs the same lint, typecheck, test and build commands. A manual dispatch option can rerun the same checks on demand.
 
 ## Public production and browser evidence
 
